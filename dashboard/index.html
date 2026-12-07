@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — radar-6</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div>
+      <h1>Token Launch Radar</h1>
+      <p class="subtitle">radar-6 · pre-token protocols ranked by implied token value · snapshot <span id="asof"></span></p>
+    </div>
+  </div>
+  <div class="head-metrics" id="head-metrics"></div>
+  <nav class="view-tabs" aria-label="Views">
+    <button id="tab-board" class="tab active" type="button">Board</button>
+    <button id="tab-live" class="tab" type="button">Live</button>
+    <button id="tab-setaside" class="tab" type="button">Set aside</button>
+    <button id="tab-model" class="tab" type="button">Model</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-board">
+    <div class="filterbar">
+      <label class="field grow">
+        <span>Search</span>
+        <input id="f-search" type="search" placeholder="protocol name or slug">
+      </label>
+      <label class="field">
+        <span>Category</span>
+        <select id="f-category"></select>
+      </label>
+      <label class="field">
+        <span>Tier</span>
+        <select id="f-tier">
+          <option value="all">All tiers</option>
+          <option value="0">Watchlist</option>
+          <option value="1">Adjacent</option>
+          <option value="2">Early</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Sort</span>
+        <select id="f-sort">
+          <option value="rank">Rank (value)</option>
+          <option value="tvl">TVL</option>
+          <option value="age">Age</option>
+          <option value="growth">7d move</option>
+          <option value="band">Band width</option>
+        </select>
+      </label>
+      <label class="check"><input id="f-eth" type="checkbox"> Ethereum-first only</label>
+      <label class="check"><input id="f-age" type="checkbox"> Age premium only</label>
+      <div class="filter-count" id="filter-count"></div>
+    </div>
+
+    <div class="board-wrap">
+      <table class="board" id="board-table">
+        <thead>
+          <tr>
+            <th class="num">Rank</th>
+            <th>Protocol</th>
+            <th class="num">Implied value</th>
+            <th class="num">Band p8–p92</th>
+            <th class="num">TVL</th>
+            <th>Category</th>
+            <th class="num">Age</th>
+            <th class="num">Chains</th>
+            <th>Signals</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <p class="board-note" id="board-note"></p>
+  </section>
+
+  <section id="view-live" hidden>
+    <div class="filterbar">
+      <label class="field grow">
+        <span>Search</span>
+        <input id="live-search" type="search" placeholder="protocol name or slug">
+      </label>
+      <label class="check"><input id="live-priced" type="checkbox"> Priced only (train the model)</label>
+      <div class="filter-count" id="live-count"></div>
+    </div>
+    <div class="board-wrap">
+      <table class="board">
+        <thead>
+          <tr>
+            <th>Protocol</th>
+            <th>Category</th>
+            <th class="num">TVL</th>
+            <th class="num">Market cap</th>
+            <th>Why live</th>
+          </tr>
+        </thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+    <p class="board-note">Live protocols already record a token, so they sit outside the pre-token board. The 128 with a positive market cap in the snapshot are the priced set the model trains on; the rest record a token with no positive market cap in the snapshot. Sorted by TVL.</p>
+  </section>
+
+  <section id="view-setaside" hidden>
+    <div class="filterbar">
+      <label class="field grow">
+        <span>Search</span>
+        <input id="sa-search" type="search" placeholder="protocol name or slug">
+      </label>
+      <label class="field">
+        <span>Reason</span>
+        <select id="sa-reason">
+          <option value="all">All reasons</option>
+          <option value="0">Category class</option>
+          <option value="1">Version marker</option>
+          <option value="2">Wrapped/staked name</option>
+          <option value="3">Exchange name</option>
+        </select>
+      </label>
+      <div class="filter-count" id="sa-count"></div>
+    </div>
+    <div class="board-wrap">
+      <table class="board">
+        <thead>
+          <tr>
+            <th>Protocol</th>
+            <th>Category</th>
+            <th class="num">TVL</th>
+            <th>Why set aside</th>
+          </tr>
+        </thead>
+        <tbody id="sa-body"></tbody>
+      </table>
+    </div>
+    <p class="board-note">Set-aside protocols record no token but fail a snapshot-visible screen: a wrapped, staked, bridged or CEX category class, a version marker or wrapped/staked word in the name, or an exchange name. When several screens apply, the name screen is shown before the category class. Sorted by TVL.</p>
+  </section>
+
+  <section id="view-model" hidden>
+    <div class="model-grid">
+      <div class="panel wide">
+        <h2>Does the page agree with the board?</h2>
+        <p id="recompute-line" class="recompute">Recomputing…</p>
+        <p class="panel-note">The page refits radar-6 and radar-5 from the 128 priced protocols embedded in its data, replays every leave-one-out fold, and compares each recomputed value with the board. Radar-4 (0.4424) and radar-3 (0.3989) are recorded from earlier entries on the same snapshot.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Leave-one-out score</h2>
+        <table class="mini" id="metrics-table"></table>
+        <p class="panel-note" id="bootstrap-line"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Where the 758 protocols went</h2>
+        <table class="mini" id="accounting-table"></table>
+        <p class="panel-note">Ranked protocols record no token and pass every snapshot-visible screen. Adjacent protocols sit above the $50M floor and pass the same screens, but the house watchlist omits them through a parent-protocol record the snapshot does not carry. Live protocols already record a token; 128 of them carry a positive market cap and train the model.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Age premium curve</h2>
+        <div id="age-curve"></div>
+        <p class="panel-note">Multiplier exp(0.65·w) over a trapezoid in ln(age+30): nothing under 120 days, full between 180 and 365 days, gone past 540. The height rests on the 7 priced protocols inside the full-weight window and sits on its 0.65 cap.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Chain breadth and week move</h2>
+        <div id="chain-panel"></div>
+        <div id="growth-curve"></div>
+        <p class="panel-note">Protocols on 3–5 chains price lower (offset −0.120, on its cap); other bands sit within ±0.015 of zero. The week-move coefficient is −0.55 on its cap: in this snapshot most priced TVL fell while market caps held, so a falling week reads as value left on the table rather than weakness.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Category offsets</h2>
+        <div id="category-panel" class="scroll-box"></div>
+        <p class="panel-note" id="cap-note"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Sandbox: move the caps</h2>
+        <div class="sliders">
+          <label>Scale exponent α <output id="sb-alpha-out"></output>
+            <input id="sb-alpha" type="range" min="0.40" max="0.60" step="0.005">
+          </label>
+          <label>Category cap <output id="sb-catcap-out"></output>
+            <input id="sb-catcap" type="range" min="0.05" max="0.40" step="0.01">
+          </label>
+          <label>Growth cap <output id="sb-gcap-out"></output>
+            <input id="sb-gcap" type="range" min="0" max="1" step="0.05">
+          </label>
+          <label>Age cap <output id="sb-agecap-out"></output>
+            <input id="sb-agecap" type="range" min="0" max="1" step="0.05">
+          </label>
+        </div>
+        <p id="sandbox-line" class="recompute"></p>
+        <ol id="sandbox-top" class="sandbox-top"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer" hidden aria-label="Protocol detail">
+  <button id="drawer-close" class="drawer-close" type="button" aria-label="Close detail">×</button>
+  <div id="drawer-body"></div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

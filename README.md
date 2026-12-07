@@ -1,7 +1,8 @@
 # Token Launch Radar — radar-6
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-token--radar--01-4cc38a)](https://make.fun/c/token-radar-01)
-[![GitHub repo](https://img.shields.io/badge/GitHub-khaliefk%2Ftoken--radar--01--r5b-24292e)](https://github.com/khaliefk/token-radar-01-r5b)
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/khaliefk/token-radar-01-r5b/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/khaliefk/token-radar-01-r5b/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 Entry for the make.fun bounty [Build the best token launch radar](https://make.fun/c/token-radar-01).
@@ -120,8 +121,7 @@ and `out/dossier.json`. Two runs write the same bytes.
 - `dashboard/` — board, Live and Set aside tabs, detail drawer and model
   view; refits the model in the page and checks itself against the board.
 - `vendor/makefun-board.ts` — the kit's dossier library, byte-identical.
-- `screenshots/` — board, detail, filtered, live and set-aside views at
-  1440×900.
+- `screenshots/`: board, detail, filtered and live views at 1440×900.
 
 ## License
 
